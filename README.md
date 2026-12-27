@@ -6,10 +6,10 @@
 
 | Field            | Value                                |
 | ---------------- | ------------------------------------ |
-| Full Name        |                                      |
+| Full Name        |  Shorouq Tareq Ahmed Abouelnaga                                    |
 | Project Name     | Egyptian Labor Law Reasoning System  |
-| GitHub Username  |                                      |
-| Challenge Batch  | June–July 2026                       |
+| GitHub Username  |    Shorouqtareq982                                  |
+| Challenge Batch  | december 2026                       |
 | Training Program | Large Language Models (LLMs) Program |
 | Organization     | [**Edrak for Ai**](https://edrak4ai.com/en)                         |
 
