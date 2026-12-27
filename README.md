@@ -142,7 +142,7 @@ _Screenshots and demo video to be added._
 
 # 📚 About the Challenge
 
-This project was developed as part of the [**Tips Hindawi**](https://www.tipshindawi.com/) **Challenge (June–July) 2026**.
+This project was developed as part of the [**Tips Hindawi**](https://www.tipshindawi.com/) **Challenge (december) 2026**.
 
 [Tips Hindawi](https://www.tipshindawi.com/) is the internships department of [**Edrak for Ai**](https://edrak4ai.com/en), and the challenge encourages participants to build real-world projects, apply practical skills, and showcase their work through GitHub.
 
