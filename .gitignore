@@ -1,0 +1,5 @@
+.env
+.venv/
+data/faiss_index/
+data/extracted.txt
+__pycache__/
