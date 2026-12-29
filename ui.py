@@ -1,6 +1,9 @@
 """Look and feel: right-to-left layout, styles and the report view."""
+import io
+from pathlib import Path
 from html import escape
 
+import pymupdf
 import streamlit as st
 
 CSS = """
@@ -37,6 +40,79 @@ CSS = """
 """
 
 
+PDF_FONT_DIR = Path(__file__).resolve().parent / "assets" / "fonts"
+
+
+def _pdf_paragraph(text: str) -> str:
+    return escape(text).replace("\n", "<br>")
+
+
+def _chunks(text: str, size: int = 900) -> list[str]:
+    text = text or ""
+    return [text[index:index + size] for index in range(0, len(text), size)] or [""]
+
+
+def report_to_pdf(report) -> bytes:
+    """Render the structured report as an Arabic, right-to-left PDF."""
+    document = pymupdf.open()
+    archive = pymupdf.Archive(str(PDF_FONT_DIR))
+    css = """
+    @font-face { font-family: Arabic; src: url(tahoma.ttf); }
+    body { font-family: Arabic; direction: rtl; text-align: right; font-size: 12pt; line-height: 1.5; }
+    h1 { font-size: 22pt; margin-bottom: 18px; }
+    h2 { font-size: 16pt; margin-top: 12px; }
+    .muted { color: #5b6770; }
+    """
+
+    def add_page(body: str) -> None:
+        page = document.new_page(width=595, height=842)
+        page.insert_htmlbox(pymupdf.Rect(40, 36, 555, 806), body,
+                            css=css, archive=archive)
+
+    add_page("<html><body><h1>تقرير قانون العمل المصري</h1>"
+             f"<p>{_pdf_paragraph(report.case_summary)}</p>"
+             f"<p><b>نوع القضية:</b> {_pdf_paragraph(report.case_type)}</p>"
+             "<p class=\"muted\">هذا التقرير مساعد وليس فتوى قانونية.</p></body></html>")
+
+    add_page("<html><body><h2>الخلاصة بالعامية</h2>"
+             f"<p>{_pdf_paragraph(report.simple_explanation)}</p></body></html>")
+
+    sides = ["<h2>موقف العامل</h2>"]
+    for argument in report.employee_arguments:
+        articles = "، ".join(article_name(i) for i in argument.article_ids)
+        sides.append(f"<p><b>{_pdf_paragraph(argument.point)}</b></p>"
+                     f"<p class=\"muted\">المواد: {_pdf_paragraph(articles)}</p>")
+    sides.append("<h2>موقف صاحب العمل</h2>")
+    for argument in report.employer_arguments:
+        articles = "، ".join(article_name(i) for i in argument.article_ids)
+        sides.append(f"<p><b>{_pdf_paragraph(argument.point)}</b></p>"
+                     f"<p class=\"muted\">المواد: {_pdf_paragraph(articles)}</p>")
+    add_page("<html><body>" + "".join(sides) + "</body></html>")
+
+    add_page("<html><body><h2>التحليل القانوني</h2>"
+             f"<p>{_pdf_paragraph(report.legal_analysis)}</p></body></html>")
+
+    for article in report.relevant_articles:
+        heading = f"{article_name(article.article_id)} • صفحة {article.page}"
+        prefix = f"<h2>{_pdf_paragraph(heading)}</h2>"
+        if article.relevance:
+            prefix += f"<p><b>وجه الارتباط:</b> {_pdf_paragraph(article.relevance)}</p>"
+        for index, chunk in enumerate(_chunks(article.text)):
+            label = "" if len(_chunks(article.text)) == 1 else f"<p class=\"muted\">تابع نص المادة ({index + 1})</p>"
+            add_page(f"<html><body>{prefix}{label}<p>{_pdf_paragraph(chunk)}</p></body></html>")
+
+    limitations = "".join(f"<li>{_pdf_paragraph(item)}</li>" for item in report.limitations)
+    missing = "".join(f"<li>{_pdf_paragraph(item)}</li>" for item in report.missing_information)
+    add_page("<html><body><h2>معلومات ناقصة وحدود التحليل</h2>"
+             f"<h3>معلومات ناقصة</h3><ul>{missing}</ul>"
+             f"<h3>حدود التحليل</h3><ul>{limitations}</ul></body></html>")
+
+    output = io.BytesIO()
+    document.save(output)
+    document.close()
+    return output.getvalue()
+
+
 def setup_page() -> None:
     st.set_page_config(page_title="مساعد قانون العمل المصري", page_icon="⚖️")
     st.markdown(CSS, unsafe_allow_html=True)
@@ -69,9 +145,6 @@ def show_arguments(arguments, kind: str) -> None:
 def show_report(report) -> None:
     if report.review_passed:
         st.success("المراجعة الآلية لم تجد مشاكل. ده لا يغني عن مراجعة محامي.")
-    else:
-        st.warning("المراجع الآلي **لم يعتمد** التحليل بالكامل. راجع الملاحظات دي:\n\n" +
-                   "\n".join(f"- {i}" for i in report.review_issues))
 
     card(report.case_summary, title=f"نوع القضية: {report.case_type}")
     if report.review_passed:
@@ -99,4 +172,10 @@ def show_report(report) -> None:
             card("\n".join(f"• {m}" for m in report.missing_information), title="معلومات ممكن تغيّر النتيجة")
         card("\n".join(f"• {x}" for x in report.limitations), title="حدود التحليل")
 
-    st.download_button("⬇️ تحميل التقرير (JSON)", report.model_dump_json(indent=2), "legal_report.json")
+    pdf = report_to_pdf(report)
+    st.download_button("⬇️ تحميل التقرير (PDF)", pdf, "legal_report.pdf", "application/pdf",
+                       use_container_width=True)
+
+    if not report.review_passed:
+        st.warning("المراجع الآلي **لم يعتمد** التحليل بالكامل. راجع الملاحظات دي:\n\n" +
+                   "\n".join(f"- {i}" for i in report.review_issues))

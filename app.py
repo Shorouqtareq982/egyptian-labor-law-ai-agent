@@ -80,14 +80,29 @@ if submitted and text.strip():
 result = st.session_state.get("result")
 if result and result.get("missing_info"):
     st.warning(result["message"])
-    st.markdown("\n".join(f"- {q}" for q in result["missing_info"]))
-    with st.form("clarification_form", clear_on_submit=True):
-        answer = st.text_area("إجابتك (لو مش عارف، اكتب: معرفش)")
-        if st.form_submit_button("ابعت") and answer.strip():
-            case = (f"{st.session_state.case}\nأسئلة: {' | '.join(result['missing_info'])}"
-                    f"\nإجابة المستخدم: {answer.strip()}")
-            analyze(case, st.session_state.rounds + 1)
-            st.rerun()
+    questions = result["missing_info"]
+    with st.form("clarification_form"):
+        answers = []
+        for index, question in enumerate(questions):
+            answers.append(st.text_input(
+                question,
+                key=f"clarification_answer_{st.session_state.rounds}_{index}",
+                placeholder="لو مش عارف، اكتب: معرفش",
+            ))
+        submitted_answers = st.form_submit_button("ابعت")
+        if submitted_answers:
+            missing_answers = [index for index, answer in enumerate(answers) if not answer.strip()]
+            if missing_answers:
+                st.error("من فضلك جاوب على كل سؤال، ولو مش عارف اكتب: معرفش.")
+            else:
+                pairs = [
+                    f"{question}: {answer.strip()}"
+                    for question, answer in zip(questions, answers)
+                ]
+                case = (f"{st.session_state.case}\nإجابات المستخدم:\n"
+                        + "\n".join(pairs))
+                analyze(case, st.session_state.rounds + 1)
+                st.rerun()
 elif result and result.get("final_report"):
     show_report(result["final_report"])
 elif result:

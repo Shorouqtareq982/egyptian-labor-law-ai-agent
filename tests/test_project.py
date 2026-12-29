@@ -90,6 +90,15 @@ def test_missing_information_stops_early(tmp_path):
     assert result["missing_info"] and "final_report" not in result
 
 
+def test_clarification_answers_do_not_repeat_missing_questions(tmp_path):
+    analysis = j(in_scope=True, critical_missing=["ما هو السبب؟"])
+    result = make_graph(tmp_path, analysis=analysis).invoke({
+        "user_query": "عندي مشكلة\nإجابات المستخدم:\nما هو السبب؟: معرفش",
+        "clarification_rounds": 1,
+    })
+    assert not result["missing_info"] and "final_report" in result
+
+
 def test_out_of_scope(tmp_path):
     result = make_graph(tmp_path, analysis=j(in_scope=False)).invoke({"user_query": "وصفة كشري"})
     assert "خارج نطاق" in result["message"]
