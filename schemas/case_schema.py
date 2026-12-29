@@ -10,7 +10,8 @@ class CaseAnalysis(BaseModel):
     facts: list[str] = Field(default_factory=list, description="الوقائع التي ذكرها المستخدم فقط")
     incident_date: str | None = Field(default=None, description="YYYY-MM-DD أو YYYY-MM إذا ذُكر")
     critical_missing: list[str] = Field(
-        default_factory=list, description="أسئلة لا يمكن التحليل بدون إجابتها (3 على الأكثر)")
+        default_factory=list,
+        description="حتى سؤالين فقط لمعلومات تؤثر مباشرة في تطبيق حكم قانوني ولا يمكن التحليل أو النتيجة المشروطة بدونها؛ استبعد الأسئلة التعريفية أو غير المؤثرة")
     other_missing: list[str] = Field(default_factory=list, description="معلومات مفيدة لكنها غير ضرورية")
 
 

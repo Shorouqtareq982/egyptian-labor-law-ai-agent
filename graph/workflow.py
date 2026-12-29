@@ -28,7 +28,7 @@ def build_graph(llms: dict | None = None, store=None):
         # Clarifications are collected once in the UI. After the user submits that
         # round, continue the workflow instead of asking the model the same questions again.
         asked_enough = state.get("clarification_rounds", 0) >= 1
-        missing = [] if asked_enough else analysis.critical_missing[:3]
+        missing = [] if asked_enough else analysis.critical_missing[:2]
         return {"case_analysis": analysis, "missing_info": missing}
 
     def request_missing_information(state: CaseState):
