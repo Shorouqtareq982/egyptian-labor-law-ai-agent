@@ -1,4 +1,5 @@
-# 🚀 [Tips Hindawi](https://www.tipshindawi.com/) Challenge (December) 2026
+# 🚀 [Tips Hindawi](https://www.tipshindawi.com/) Challenge (December) 2026 
+🔗 **Live demo:** https://egyptian-labor-law-ai-agent-7gsminepawivjrf9a3638w.streamlit.app/
 
 > 🏆 This repository is my official submission for the [ **Tips Hindawi** ](https://www.tipshindawi.com/) **Challenge (December) 2026**.
 
