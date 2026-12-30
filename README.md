@@ -89,7 +89,7 @@ Embeddings (`intfloat/multilingual-e5-small`) run locally; only the four LLM age
 * **Citation checking:** code verifies that every cited article was actually retrieved, then an LLM reviews the reasoning. A failed review triggers one retry.
 * **Original article text:** the report takes article text and page numbers from the database, not from the model.
 * **Clarifying questions:** the system asks for essential missing details before analyzing.
-* **Structured report:** a fixed Pydantic schema, downloadable as JSON, with a formal analysis and a colloquial summary.
+* **Structured report:** a fixed Pydantic schema, downloadable as PDF, with a formal analysis and a colloquial summary.
 
 ---
 
@@ -148,6 +148,11 @@ Testing and evaluation:
 .\.venv\Scripts\python -m pytest -q                    # offline tests, no API key needed
 .\.venv\Scripts\python -m tests.evaluate_retrieval --dataset tests/evaluation_cases.json
 .\.venv\Scripts\python -m tests.evaluate_system              # end to end, needs a Groq key
+
+# Evaluation tools (method, vector database, and holdout comparisons)
+.\.venv\Scripts\python -m pip install -r evaluation-tools\requirements-eval.txt
+.\.venv\Scripts\python -m evaluation-tools.tests.evaluate --dbs
+.\.venv\Scripts\python -m evaluation-tools.tests.evaluate --cases tests\holdout_cases.json
 ```
 
 ---
@@ -176,13 +181,21 @@ _Screenshots and demo video to be added._
 * Solved Arabic extraction problems (reversed digits, displaced letters) by rebuilding lines from glyph positions.
 * Offline tests cover cleaning, splitting, extraction and the workflow routes, without calling Groq.
 
-**Retrieval baseline** (raw colloquial question, 50 questions, top 10):
+**Retrieval evaluation** (50 development questions, top 10):
 
-| Hit@10 | Recall@10 | MRR@10 | NDCG@10 |
-| ------ | --------- | ------ | ------- |
-| 66.0% | 66.0% | 42.97% | 47.86% |
+| Method | Recall@10 | Precision@10 | MRR@10 | Hit@5 |
+| ------ | --------- | ------------ | ------ | ----- |
+| BM25 | 57.0% | 6.0% | 28.5% | 44.0% |
+| BM25 + glossary | 84.0% | 9.0% | 55.1% | 72.0% |
+| FAISS semantic | 65.0% | 6.8% | 36.2% | 56.0% |
+| FAISS semantic + glossary | 84.0% | 9.0% | 52.9% | 76.0% |
+| Hybrid | 69.0% | 7.2% | 47.6% | 62.0% |
+| **Hybrid + glossary** | **90.0%** | **9.6%** | **65.5%** | **86.0%** |
+| App pipeline | 96.0% | 9.5% | - | - |
 
-The questions and expected articles were drafted with AI assistance and still need human legal review. The end-to-end evaluation is **not complete yet** (stopped by the Groq daily limit), and answer correctness has not been reviewed by a legal expert.
+The glossary maps colloquial Egyptian terms to legal terminology and reserves search places for the additional articles it finds. On these **50 development questions**, glossary lookup increased BM25 Recall@10 from **57% to 84%** and Hybrid Recall@10 from **69% to 90%**.
+
+The question set and expected articles were drafted with AI assistance and still need human legal review. These numbers reflect retrieval performance, not answer correctness. They were measured on the development set and may be lower on unseen questions. The app pipeline sent 10.9 articles per question on average.
 
 ---
 
@@ -201,7 +214,7 @@ The questions and expected articles were drafted with AI assistance and still ne
 **Retrieval**
 * Compare larger embedding models (e.g. `multilingual-e5-base`) on the same questions.
 * Add a re-ranking model after hybrid retrieval.
-* Map colloquial terms to legal terms (e.g. «سلفة» → «قرض»).
+* Extend the colloquial-to-legal glossary and cover additional edge cases.
 
 **Accuracy and consistency**
 * Have a legal expert verify the evaluation set and score the answers.
