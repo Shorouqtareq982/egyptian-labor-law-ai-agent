@@ -2,6 +2,7 @@
 import logging
 
 from agents.llm import run_structured
+from chains.glossary import retrieve
 from prompts.agent_prompts import RESEARCHER
 from schemas.case_schema import CaseAnalysis, SearchQueries
 
@@ -14,4 +15,4 @@ def research(llm, retrieval_chain, analysis: CaseAnalysis, case: str) -> list[di
     queries = [q for q in result.queries[:3] if q.strip()]
     queries.append(f"{analysis.case_type} {' '.join(analysis.facts)}".strip() or case)
     log.info("search queries: %s", queries)
-    return retrieval_chain.invoke(queries)
+    return retrieve(retrieval_chain, queries, case)
