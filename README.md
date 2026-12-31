@@ -171,7 +171,21 @@ The `data/faiss_index/` folder must be in the repository, built with the same em
 
 # 📸 Demo
 
-_Screenshots and demo video to be added._
+**1. The home screen and case entry**
+
+![Case entry](images/1.jpeg)
+
+**2. Colloquial Egyptian Arabic case and summary**
+
+![Case summary](images/2.jpeg)
+
+**3. Legal positions and supporting articles**
+
+![Worker and employer positions](images/3.jpeg)
+
+**4. Detailed sources and PDF download**
+
+![Legal sources and PDF download](images/4.jpeg)
 
 ---
 
